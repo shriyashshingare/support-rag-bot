@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Help Center Assistant</title>
+<style>
+  body{font-family:system-ui,sans-serif;background:#f4f5f7;margin:0;display:flex;justify-content:center}
+  .box{width:min(420px,100%);height:100vh;display:flex;flex-direction:column;background:#fff;box-shadow:0 0 24px #0001}
+  header{padding:16px;background:#1f2a44;color:#fff;font-weight:600}
+  #log{flex:1;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:10px}
+  .m{padding:10px 12px;border-radius:12px;max-width:85%;line-height:1.4;font-size:14px}
+  .u{align-self:flex-end;background:#1f2a44;color:#fff}.b{background:#eef0f4}
+  .src{font-size:11px;color:#667;margin-top:6px}
+  form{display:flex;border-top:1px solid #e3e5ea}input{flex:1;border:0;padding:14px;font-size:14px}
+  button{border:0;background:#2f6fed;color:#fff;padding:0 18px;font-weight:600;cursor:pointer}
+</style></head><body><div class="box">
+<header>Help Center Assistant</header><div id="log"></div>
+<form id="f"><input id="q" placeholder="Ask about billing, shipping, returns…" autocomplete="off"><button>Send</button></form>
+</div><script>
+const log=document.getElementById('log'),sid=crypto.randomUUID();
+function add(t,c,src){const d=document.createElement('div');d.className='m '+c;d.textContent=t;
+ if(src&&src.length){const s=document.createElement('div');s.className='src';
+ s.textContent='Sources: '+src.map(x=>`[${x.ref}] ${x.source} › ${x.section}`).join(' · ');d.appendChild(s)}
+ log.appendChild(d);log.scrollTop=log.scrollHeight}
+document.getElementById('f').onsubmit=async e=>{e.preventDefault();const q=document.getElementById('q');
+ if(!q.value.trim())return;add(q.value,'u');const body={question:q.value,session_id:sid};q.value='';
+ try{const r=await fetch('/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+ const a=await r.json();add(a.text,'b',a.citations)}catch{add('Connection problem, please retry.','b')}};
+add('Hi! Ask me anything about your order or account.','b');
+</script></body></html>
